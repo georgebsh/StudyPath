@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+{% from "_lang.html" import lang_switch with context %}
+<html lang="{{ lang }}" dir="{{ lang_info.dir }}" class="h-full">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ _("StudyPath · מתכנן הלימודים לסטודנטים") }}{% endblock %}</title>
+  <meta name="description" content="{{ _('StudyPath — כל התואר במקום אחד: בחינות, הרצאות, מטלות, תוכנית לימודים ועוזר לימודים חכם לסטודנטים בכל האוניברסיטאות בישראל.') }}">
+  <link rel="icon" href="/static/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&family=Assistant:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    (function(){const t=localStorage.getItem('theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')})();
+  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: { extend: {
+        fontFamily: { display: ['Rubik', 'sans-serif'], sans: ['Assistant', 'Rubik', 'system-ui', 'sans-serif'] },
+        colors: {
+          brand: { 50:'#eef2ff',100:'#e0e7ff',200:'#c7d2fe',300:'#a5b4fc',400:'#818cf8',500:'#6366f1',600:'#4f46e5',700:'#4338ca',800:'#3730a3',900:'#312e81' },
+          ink: { 950:'#0b1020', 900:'#111833', 800:'#1a2244', 700:'#273159' }
+        },
+        boxShadow: { soft: '0 1px 2px rgba(15,23,42,.04), 0 4px 16px -4px rgba(15,23,42,.08)' }
+      } }
+    }
+  </script>
+  <link rel="stylesheet" href="/static/app.css">
+  <script>window.LANG = {{ lang|tojson }}; window.LOCALE = {{ lang_info.locale|tojson }}; window.I18N = {{ js_catalog|tojson }};</script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="/static/app.js"></script>
+</head>
+<body class="h-full bg-slate-50 text-slate-900 dark:bg-ink-950 dark:text-slate-100 font-sans antialiased">
+<a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:start-2 z-[100] bg-brand-600 text-white px-4 py-2 rounded-lg">{{ _("דילוג לתוכן") }}</a>
+
+{% if user and path not in ['/', '/login', '/signup', '/privacy'] %}
+{% set nav = [
+  ('/dashboard', 'layout-dashboard', _('ראשי')),
+  ('/calendar', 'calendar-days', _('לוח שנה')),
+  ('/plan', 'route', _('תוכנית התואר')),
+  ('/assistant', 'sparkles', _('עוזר לימודים')),
+] %}
+<div class="min-h-full lg:flex">
+  <!-- Sidebar (desktop) -->
+  <aside class="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 lg:start-0 border-e border-slate-200/80 dark:border-white/5 bg-white/70 dark:bg-ink-900/60 backdrop-blur-xl z-30">
+    <a href="/dashboard" class="flex items-center gap-3 px-6 h-20">
+      <img src="/static/logo.svg" alt="" class="w-9 h-9">
+      <span class="font-display font-bold text-xl tracking-tight" dir="ltr">StudyPath</span>
+    </a>
+    <nav class="flex-1 px-3 space-y-1" aria-label="{{ _('ניווט ראשי') }}">
+      {% for href, icon, label in nav %}
+      <a href="{{ href }}" class="nav-link {% if path == href %}active{% endif %}" {% if path == href %}aria-current="page"{% endif %}>
+        <i data-lucide="{{ icon }}" class="w-5 h-5"></i><span>{{ label }}</span>
+      </a>
+      {% endfor %}
+    </nav>
+    <div class="p-3 border-t border-slate-200/80 dark:border-white/5 space-y-1">
+      <div class="px-3 pb-2">{{ lang_switch('w-full justify-between') }}</div>
+      <a href="/settings" class="nav-link {% if path == '/settings' %}active{% endif %}"><i data-lucide="settings" class="w-5 h-5"></i><span>{{ _("הגדרות") }}</span></a>
+      <button type="button" onclick="toggleTheme()" class="nav-link w-full"><i data-lucide="moon-star" class="w-5 h-5"></i><span>{{ _("מצב כהה / בהיר") }}</span></button>
+      <div class="flex items-center gap-3 px-3 py-3">
+        <div class="w-9 h-9 rounded-full bg-gradient-to-br from-brand-500 to-sky-400 text-white grid place-items-center font-display font-semibold">{{ user.name[:1] }}</div>
+        <div class="min-w-0 flex-1">
+          <div class="text-sm font-semibold truncate">{{ user.name }}</div>
+          <div class="text-xs text-slate-500 dark:text-slate-400 truncate">{{ uni.name }}</div>
+        </div>
+        <form method="post" action="/logout"><button class="icon-btn" aria-label="{{ _('התנתקות') }}" title="{{ _('התנתקות') }}"><i data-lucide="log-out" class="w-4 h-4"></i></button></form>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Top bar (mobile) -->
+  <header class="lg:hidden sticky top-0 z-30 flex items-center justify-between h-16 px-4 bg-white/80 dark:bg-ink-900/80 backdrop-blur-xl border-b border-slate-200/80 dark:border-white/5">
+    <a href="/dashboard" class="flex items-center gap-2"><img src="/static/logo.svg" alt="" class="w-8 h-8"><span class="font-display font-bold text-lg" dir="ltr">StudyPath</span></a>
+    <div class="flex items-center gap-1">
+      {{ lang_switch() }}
+      <button type="button" onclick="toggleTheme()" class="icon-btn" aria-label="{{ _('החלפת מצב תצוגה') }}"><i data-lucide="moon-star" class="w-5 h-5"></i></button>
+      <a href="/settings" class="icon-btn" aria-label="{{ _('הגדרות') }}"><i data-lucide="settings" class="w-5 h-5"></i></a>
+    </div>
+  </header>
+
+  <main id="main" class="flex-1 min-w-0 lg:ms-64 pb-24 lg:pb-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 pt-6 lg:pt-10">
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+
+  <!-- Bottom nav (mobile) -->
+  <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/90 dark:bg-ink-900/90 backdrop-blur-xl border-t border-slate-200/80 dark:border-white/5 pb-[env(safe-area-inset-bottom)]" aria-label="{{ _('ניווט ראשי') }}">
+    <div class="grid grid-cols-4">
+      {% for href, icon, label in nav %}
+      <a href="{{ href }}" class="flex flex-col items-center justify-center gap-1 h-16 text-xs font-medium {% if path == href %}text-brand-600 dark:text-brand-300{% else %}text-slate-500 dark:text-slate-400{% endif %}">
+        <i data-lucide="{{ icon }}" class="w-5 h-5"></i>{{ label }}
+      </a>
+      {% endfor %}
+    </div>
+  </nav>
+</div>
+{% else %}
+  {% block public %}{% endblock %}
+{% endif %}
+
+<div id="toasts" class="fixed bottom-24 lg:bottom-6 left-1/2 -translate-x-1/2 z-[90] flex flex-col gap-2 items-center" aria-live="polite"></div>
+<script>lucide.createIcons();</script>
+</body>
+</html>
