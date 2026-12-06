@@ -1,0 +1,10 @@
+{# Language switcher: two short links that keep the current page. The choice is remembered in a cookie. #}
+{% macro lang_switch(extra_class='') -%}
+<nav class="inline-flex items-center gap-0.5 rounded-xl bg-slate-100 dark:bg-white/5 p-1 text-xs font-bold {{ extra_class }}" aria-label="{{ 'שפה' if lang == 'he' else 'Language' }}">
+  {% for code, short in [('he', 'עב'), ('en', 'EN')] %}
+  <a href="?lang={{ code }}" hreflang="{{ code }}" lang="{{ code }}" title="{{ languages[code].name }}"
+     class="min-w-[2.25rem] h-8 px-2 grid place-items-center rounded-lg transition-colors {{ 'bg-white dark:bg-ink-800 text-brand-700 dark:text-brand-200 shadow-sm' if code == lang else 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white' }}"
+     {% if code == lang %}aria-current="true"{% endif %}>{{ short }}</a>
+  {% endfor %}
+</nav>
+{%- endmacro %}
