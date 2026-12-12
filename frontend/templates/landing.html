@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% from "_lang.html" import lang_switch with context %}
+{% block public %}
+<div class="relative overflow-hidden">
+  <div class="absolute inset-0 hero-glow pointer-events-none"></div>
+  <div class="absolute inset-0 grid-bg pointer-events-none"></div>
+
+  <header class="relative max-w-6xl mx-auto px-5 h-20 flex items-center justify-between">
+    <a href="/" class="flex items-center gap-2.5"><img src="/static/logo.svg" alt="" class="w-9 h-9"><span class="font-display font-bold text-xl" dir="ltr">StudyPath</span></a>
+    <div class="flex items-center gap-2">
+      {{ lang_switch('hidden sm:inline-flex') }}
+      <button type="button" onclick="toggleTheme()" class="icon-btn" aria-label="{{ _('החלפת מצב תצוגה') }}"><i data-lucide="moon-star" class="w-5 h-5"></i></button>
+      {% if user %}
+        <a href="/dashboard" class="btn btn-primary">{{ _("לדשבורד שלי") }}</a>
+      {% else %}
+        <a href="/login" class="btn btn-ghost hidden sm:inline-flex">{{ _("התחברות") }}</a>
+        <a href="/signup" class="btn btn-primary">{{ _("מתחילים בחינם") }}</a>
+      {% endif %}
+    </div>
+  </header>
+
+  <section class="relative max-w-6xl mx-auto px-5 pt-10 pb-20 lg:pt-20 grid lg:grid-cols-2 gap-14 items-center">
+    <div class="fade-up">
+      <span class="chip bg-brand-100 text-brand-700 dark:bg-brand-500/15 dark:text-brand-200 mb-5"><i data-lucide="graduation-cap" class="w-3.5 h-3.5"></i> {{ _("לסטודנטים בכל האוניברסיטאות בישראל") }}</span>
+      <h1 class="font-display text-4xl sm:text-5xl lg:text-6xl font-extrabold leading-[1.1] tracking-tight">
+        {{ _("כל התואר שלך.") }}<br><span class="bg-gradient-to-l from-brand-600 to-sky-500 bg-clip-text text-transparent">{{ _("במקום אחד.") }}</span>
+      </h1>
+      <p class="mt-6 text-lg sm:text-xl muted leading-relaxed max-w-xl">
+        {{ _('בחינות, הרצאות, תרגילים, נקודות זכות ותוכנית לכל שאר התואר — במקום אחד, עם עוזר לימודים חכם שמכיר את הלו"ז שלך.') }}
+      </p>
+      <div class="mt-8 flex flex-wrap gap-3">
+        <a href="/signup" class="btn btn-primary text-base px-6 py-3">{{ _("יוצרים חשבון בחינם") }} <i data-lucide="arrow-left" class="w-4 h-4"></i></a>
+        <a href="#how" class="btn btn-ghost text-base px-6 py-3">{{ _("איך זה עובד?") }}</a>
+      </div>
+      <p class="mt-5 text-sm muted flex items-center gap-2"><i data-lucide="shield-check" class="w-4 h-4 text-emerald-500"></i> {{ _("אף פעם לא מבקשים את הסיסמה או תעודת הזהות שלך באוניברסיטה.") }}</p>
+    </div>
+
+    <!-- Preview card -->
+    <div class="relative fade-up" style="animation-delay:.1s">
+      <div class="absolute -inset-6 bg-gradient-to-tr from-brand-500/20 to-sky-400/20 blur-3xl rounded-full"></div>
+      <div class="relative card p-5 sm:p-6 space-y-4">
+        <div class="flex items-center justify-between">
+          <div><div class="text-sm muted">{{ _("ערב טוב 👋") }}</div><div class="font-display font-bold text-lg">{{ _("סמסטר 2027א") }}</div></div>
+          <span class="chip kind-exam"><i data-lucide="alarm-clock" class="w-3.5 h-3.5"></i> {{ _("בחינה בעוד 12 ימים") }}</span>
+        </div>
+        <div class="grid grid-cols-3 gap-3 text-center">
+          <div class="rounded-2xl bg-slate-50 dark:bg-white/5 p-3"><div class="font-display text-2xl font-bold">64</div><div class="text-xs muted">{{ _('נ"ז הושלמו') }}</div></div>
+          <div class="rounded-2xl bg-slate-50 dark:bg-white/5 p-3"><div class="font-display text-2xl font-bold">88.4</div><div class="text-xs muted">{{ _("ממוצע") }}</div></div>
+          <div class="rounded-2xl bg-slate-50 dark:bg-white/5 p-3"><div class="font-display text-2xl font-bold">3</div><div class="text-xs muted">{{ _("קורסים פעילים") }}</div></div>
+        </div>
+        <div class="space-y-2">
+          {% for color, kind, kh, title, when in [
+            ('#6366f1','meeting',_('מפגש'),_('מפגש הנחיה 4 — אלגוריתמים'),_('מחר · 18:00')),
+            ('#f59e0b','assignment',_('מטלה'),_('ממ"ן 13 — מבני נתונים'),_('יום ה׳ · 23:59')),
+            ('#ef4444','exam',_('בחינה'),_('בחינת גמר — מתמטיקה בדידה'),'07/02 · 09:00')] %}
+          <div class="flex items-center gap-3 rounded-xl border border-slate-200/70 dark:border-white/5 p-3">
+            <span class="w-1.5 h-10 rounded-full" style="background:{{ color }}"></span>
+            <div class="flex-1 min-w-0"><div class="font-semibold truncate">{{ title }}</div><div class="text-xs muted">{{ when }}</div></div>
+            <span class="chip kind-{{ kind }}">{{ kh }}</span>
+          </div>
+          {% endfor %}
+        </div>
+        <div class="rounded-xl bg-brand-50 dark:bg-brand-500/10 p-3 text-sm flex gap-2">
+          <i data-lucide="sparkles" class="w-4 h-4 text-brand-600 dark:text-brand-300 shrink-0 mt-0.5"></i>
+          <span><b>{{ _("עוזר הלימודים:") }}</b> {{ _("נשארו 12 ימים לבדידה. מומלץ לסיים את פרקים 5–6 השבוע ולהשאיר את השבוע האחרון לבחינות קודמות.") }}</span>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<section class="max-w-6xl mx-auto px-5 pb-4 -mt-6">
+  <p class="text-center text-sm font-semibold muted">{{ _("עובד עם") }}</p>
+  <div class="mt-3 flex flex-wrap justify-center gap-2">
+    {% for u in universities if u.key != 'other' %}
+    <span class="chip bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 !text-sm !px-3 !py-1.5">{{ u.name }}{% if u.has_catalog %} <i data-lucide="badge-check" class="w-3.5 h-3.5 text-brand-500" aria-label="{{ _('כולל חיפוש קורסים אוטומטי') }}"></i>{% endif %}</span>
+    {% endfor %}
+    <span class="chip bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 !text-sm !px-3 !py-1.5">{{ _("וכל מכללה אחרת") }}</span>
+  </div>
+</section>
+
+<section class="max-w-6xl mx-auto px-5 py-16">
+  <h2 class="font-display text-3xl sm:text-4xl font-bold text-center">{{ _("כל מה שצריך, בלי לקפוץ בין אתרים") }}</h2>
+  <p class="text-center muted mt-3 text-lg">{{ _("Moodle, אתר האוניברסיטה, היומן, האקסל של התואר — הכול מתחבר לכאן.") }}</p>
+  <div class="mt-12 grid sm:grid-cols-2 lg:grid-cols-3 gap-5 stagger">
+    {% for icon, title, text in [
+      ('calendar-check', _('היומן שלך, תוך שנייה'), _('מייצאים את לוח השנה מ-Moodle או מאתר האוניברסיטה כקובץ ‎.ics‎ וגוררים לכאן. הרצאות, תרגילים ובחינות מסתדרים לבד — ובייבוא חוזר שום דבר לא משתכפל.')),
+      ('book-open', _('פרטי קורס מהקטלוג'), _('מקלידים מספר קורס ומקבלים שם, נקודות זכות, דרישות קדם ותיאור — ובטכניון גם את מועדי הבחינות. כרגע בטכניון ובפתוחה, ועוד מוסדות בדרך.')),
+      ('route', _('תוכנית לכל התואר'), _('מסדרים קורסים בסמסטרים עתידיים בגרירה, רואים כמה נקודות נשארו ומה הממוצע המשוקלל — לפי ציון המעבר של המוסד שלך.')),
+      ('alarm-clock', _('ספירה לאחור לבחינות'), _('הבחינה הבאה תמיד מול העיניים, עם ימים שנשארו ומה עוד צריך להגיש לפניה.')),
+      ('sparkles', _('עוזר לימודים חכם'), _('שואלים "מתי הבחינה הבאה?" או "תבנה לי תוכנית חזרה" — והעוזר עונה לפי הנתונים שלך בלבד.')),
+      ('smartphone', _('מושלם גם בטלפון'), _('תפריט תחתון, מצב כהה, וטעינה מהירה. פותחים בדרך לעבודה ויודעים בדיוק מה היום.')),
+    ] %}
+    <div class="card p-6 hover:-translate-y-0.5 transition-transform">
+      <div class="w-11 h-11 rounded-xl bg-brand-50 dark:bg-brand-500/15 text-brand-600 dark:text-brand-300 grid place-items-center"><i data-lucide="{{ icon }}" class="w-5 h-5"></i></div>
+      <h3 class="mt-4 font-display font-bold text-lg">{{ title }}</h3>
+      <p class="mt-2 muted leading-relaxed">{{ text }}</p>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section id="how" class="max-w-6xl mx-auto px-5 py-16">
+  <div class="card p-8 sm:p-12 bg-gradient-to-br from-brand-600 to-sky-600 !border-0 text-white">
+    <h2 class="font-display text-3xl font-bold">{{ _("מוכנים תוך דקה") }}</h2>
+    <ol class="mt-8 grid md:grid-cols-3 gap-6">
+      {% for n, title, text in [
+        ('1', _('יוצרים חשבון'), _('בוחרים את המוסד שלך, אימייל וסיסמה חדשה — לא הסיסמה של האוניברסיטה.')),
+        ('2', _('מייבאים את היומן'), _('ב-Moodle: לוח שנה ← ייצוא לוח שנה (‎.ics‎). גוררים את הקובץ לעמוד לוח השנה.')),
+        ('3', _('מתכננים קדימה'), _('מוסיפים קורסים עתידיים לפי מספר, וכותבים את התוכנית לשאר התואר.')),
+      ] %}
+      <li class="rounded-2xl bg-white/10 p-6 backdrop-blur">
+        <div class="w-10 h-10 rounded-full bg-white text-brand-700 grid place-items-center font-display font-bold">{{ n }}</div>
+        <div class="mt-4 font-display font-bold text-lg">{{ title }}</div>
+        <p class="mt-1 text-white/85 leading-relaxed">{{ text }}</p>
+      </li>
+      {% endfor %}
+    </ol>
+    <a href="/signup" class="btn mt-8 bg-white text-brand-700 hover:bg-brand-50">{{ _("בואו נתחיל") }} <i data-lucide="arrow-left" class="w-4 h-4"></i></a>
+  </div>
+</section>
+
+<section class="max-w-3xl mx-auto px-5 py-12 text-center">
+  <i data-lucide="lock-keyhole" class="w-8 h-8 mx-auto text-emerald-500"></i>
+  <h2 class="font-display text-2xl font-bold mt-3">{{ _("הפרטיות שלך קודמת לכל") }}</h2>
+  <p class="muted mt-3 leading-relaxed">{{ _("StudyPath לא מתחבר לחשבון שלך באוניברסיטה ולא שומר את הסיסמה או תעודת הזהות שלך. הנתונים נכנסים רק דרך קובץ היומן שאת/ה מייצא/ת, או ממה שמוסיפים ידנית. אפשר להוריד או למחוק את כל הנתונים בכל רגע.") }}</p>
+</section>
+
+<footer class="border-t border-slate-200 dark:border-white/5 mt-10">
+  <div class="max-w-6xl mx-auto px-5 py-8 flex flex-col sm:flex-row gap-3 items-center justify-between text-sm muted">
+    <div class="flex items-center gap-2"><img src="/static/logo.svg" alt="" class="w-6 h-6"> <span dir="ltr">StudyPath</span> {{ _("· פרויקט עצמאי של סטודנטים") }}</div>
+    <div>{{ _("אינו קשור רשמית לאף מוסד אקדמי. ·") }} <a href="/privacy" class="underline hover:text-brand-600">{{ _("פרטיות") }}</a></div>
+  </div>
+</footer>
+{% endblock %}
